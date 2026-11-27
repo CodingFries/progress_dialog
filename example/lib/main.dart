@@ -3,15 +3,28 @@ import 'package:progress_dialog_null_safe/progress_dialog_null_safe.dart';
 
 void main() => runApp(const ExampleApp());
 
-class ExampleApp extends StatelessWidget {
+class ExampleApp extends StatefulWidget {
   const ExampleApp({super.key});
+
+  @override
+  State<ExampleApp> createState() => _ExampleAppState();
+}
+
+class _ExampleAppState extends State<ExampleApp> {
+  // Starts with the phone's setting; the app bar button switches it.
+  ThemeMode _themeMode = ThemeMode.system;
+
+  void _setDark(bool dark) {
+    setState(() => _themeMode = dark ? ThemeMode.dark : ThemeMode.light);
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Progress dialog example',
-      // The dialog takes its colours from these themes, so it follows the
-      // phone's light or dark mode without any styling.
+      themeMode: _themeMode,
+      // The dialog takes its colours from these themes, so it matches light
+      // and dark mode without any styling.
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
@@ -21,13 +34,16 @@ class ExampleApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
       ),
-      home: const DemoScreen(),
+      home: DemoScreen(onSetDark: _setDark),
     );
   }
 }
 
 class DemoScreen extends StatefulWidget {
-  const DemoScreen({super.key});
+  const DemoScreen({super.key, required this.onSetDark});
+
+  /// Switches the app between dark (true) and light (false) mode.
+  final ValueChanged<bool> onSetDark;
 
   @override
   State<DemoScreen> createState() => _DemoScreenState();
@@ -108,8 +124,19 @@ class _DemoScreenState extends State<DemoScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Progress dialog')),
+      appBar: AppBar(
+        title: const Text('Progress dialog'),
+        actions: [
+          IconButton(
+            tooltip: isDark ? 'Light mode' : 'Dark mode',
+            icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
+            onPressed: () => widget.onSetDark(!isDark),
+          ),
+        ],
+      ),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
