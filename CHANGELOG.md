@@ -9,7 +9,7 @@
 * `show()` now returns `true` on success, as documented
 * `hide()` closes only its own dialog, and calling it straight after `show()` no longer throws
 * Added widget tests
-* Example app builds on Flutter 3.50 (Android project regenerated for Gradle 9)
+* Rewrote the example app: it shows a normal dialog, a download dialog and a custom body, in light and dark mode. It builds on Flutter 3.50 (Android project regenerated for Gradle 9)
 * Bumped `flutter_lints` to 6
 * README: fixed the import path, enum names and other snippets that did not compile; demo images now live in this repo
 * pubspec: correct minimum Flutter version (3.32), added repository, issue tracker, topics and screenshots
