@@ -8,7 +8,19 @@ I added null safety and updated most of the stuff, making it null safe and usabl
 
 ## Demo
 
-<img src="https://raw.githubusercontent.com/CodingFries/progress_dialog/master/screenshots/progress_dialog_1.png" height="35%" width="35%" alt="Normal dialog demo"/> <img src="https://raw.githubusercontent.com/CodingFries/progress_dialog/master/screenshots/progress_dialog_2.png" height="35%" width="35%" alt="Download dialog demo"/>
+The dialog follows your app's theme. Each demo shows light mode on the left and dark mode on the right.
+
+**Normal dialog**
+
+<img src="https://raw.githubusercontent.com/CodingFries/progress_dialog/master/screenshots/demo_normal.gif" width="400" alt="Normal dialog demo in light and dark mode"/>
+
+**Download dialog**
+
+<img src="https://raw.githubusercontent.com/CodingFries/progress_dialog/master/screenshots/demo_download.gif" width="400" alt="Download dialog demo in light and dark mode"/>
+
+**Custom body**
+
+<img src="https://raw.githubusercontent.com/CodingFries/progress_dialog/master/screenshots/demo_custom.gif" width="400" alt="Custom body demo in light and dark mode"/>
 
 ## How to use
 
@@ -165,10 +177,6 @@ pr = ProgressDialog(
 Each `ProgressDialog` keeps its own message, progress and style, so dialogs on different screens never affect each other. One screen shows one dialog at a time.
 
 ---
-
-## Demo
-
-<img src="https://raw.githubusercontent.com/CodingFries/progress_dialog/master/screenshots/pd_demo_nd.gif" alt="Normal dialog demo"/> <img src="https://raw.githubusercontent.com/CodingFries/progress_dialog/master/screenshots/pd_demo_dd.gif" alt="Download dialog demo"/>
 
 ### Default configuration
 
