@@ -67,7 +67,7 @@ class _MyAppState extends State<MyApp> {
 
               Future.delayed(const Duration(seconds: 2)).then((onValue) {
                 percentage = percentage + 30.0;
-                print(percentage);
+                debugPrint("$percentage");
 
                 pr.update(
                   progress: percentage,
@@ -90,15 +90,15 @@ class _MyAppState extends State<MyApp> {
                   percentage = percentage + 30.0;
                   pr.update(
                       progress: percentage, message: "Few more seconds...");
-                  print(percentage);
+                  debugPrint("$percentage");
                   Future.delayed(const Duration(seconds: 2)).then((value) {
                     percentage = percentage + 30.0;
                     pr.update(progress: percentage, message: "Almost done...");
-                    print(percentage);
+                    debugPrint("$percentage");
 
                     Future.delayed(const Duration(seconds: 2)).then((value) {
                       pr.hide().whenComplete(() {
-                        print(pr.isShowing());
+                        debugPrint("${pr.isShowing()}");
                       });
                       percentage = 0.0;
                     });
@@ -107,13 +107,13 @@ class _MyAppState extends State<MyApp> {
               });
 
               Future.delayed(const Duration(seconds: 10)).then((onValue) {
-                print("PR status  ${pr.isShowing()}");
+                debugPrint("PR status  ${pr.isShowing()}");
                 if (pr.isShowing()) {
                   pr.hide().then((isHidden) {
-                    print(isHidden);
+                    debugPrint("$isHidden");
                   });
                 }
-                print("PR status  ${pr.isShowing()}");
+                debugPrint("PR status  ${pr.isShowing()}");
               });
             },
             child: const Text(
@@ -150,6 +150,7 @@ class _FirstScreenState extends State<FirstScreen> {
             pr.show();
             Future.delayed(const Duration(seconds: 3)).then((value) {
               pr.hide().whenComplete(() {
+                if (!context.mounted) return;
                 Navigator.of(context).push(CupertinoPageRoute(
                     builder: (context) => const SecondScreen()));
               });

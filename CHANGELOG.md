@@ -5,6 +5,8 @@
 * `show()` now returns `true` on success, as documented
 * `hide()` closes only its own dialog, and calling it straight after `show()` no longer throws
 * Added widget tests
+* Example app builds on Flutter 3.50 (Android project regenerated for Gradle 9)
+* Bumped `flutter_lints` to 6
 
 ## 3.1.0
 * Updated Dependencies and SDK Constraints
