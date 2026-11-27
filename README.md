@@ -180,7 +180,7 @@ If you don't style the dialog, this is what you get:
 | BorderRadius       | RoundedRectangleBorder(radius: 8.0)                              |
 | AnimationCurve     | Curves.easeInOut                                                 |
 | Elevation          | 8.0                                                              |
-| ProgressWidget     | Double ring loading indicator (GIF)                              |
+| ProgressWidget     | CircularProgressIndicator (app's primary colour)                 |
 | MessageTextStyle   | color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.w600 |
 | ProgressTextStyle  | color: Colors.black, fontSize: 12.0, fontWeight: FontWeight.w400 |
 | showLogs           | false                                                            |
@@ -204,4 +204,17 @@ If you don't style the dialog, this is what you get:
 | ProgressTextStyle  | No            | Yes            | Yes                           |
 | ShowLogs           | Yes           | No             | No                            |
 
-Loading indicator: https://loading.io/
+### The old GIF spinner
+
+Before 3.2.0 the default spinner was a loading GIF. To keep that look:
+
+```dart
+pr.style(
+  progressWidget: Image.asset(
+    'assets/double_ring_loading_io.gif',
+    package: 'progress_dialog_null_safe',
+  ),
+);
+```
+
+The GIF will be removed in 4.0.0. Loading indicator: https://loading.io/

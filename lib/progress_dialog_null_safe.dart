@@ -17,7 +17,21 @@ import 'package:flutter/material.dart';
 /// - [download]: A dialog that displays progress percentage (e.g., "50/100")
 enum ProgressDialogType { normal, download }
 
-/// Path to the default loading animation asset
+/// Path to the loading GIF that was the default progress widget before 3.2.0.
+///
+/// The default is now a [CircularProgressIndicator]. To get the GIF back:
+/// ```dart
+/// pr.style(
+///   progressWidget: Image.asset(
+///     'assets/double_ring_loading_io.gif',
+///     package: 'progress_dialog_null_safe',
+///   ),
+/// );
+/// ```
+@Deprecated(
+  'The GIF is no longer the default progress widget and will be removed in '
+  '4.0.0. Pass your own progressWidget to style() instead.',
+)
 String assetPath = 'assets/double_ring_loading_io.gif';
 
 /// The main class for creating and managing progress dialogs.
@@ -125,10 +139,11 @@ class ProgressDialog {
   /// Internal padding of the dialog content
   EdgeInsets _dialogPadding = const EdgeInsets.all(8.0);
 
-  /// Progress indicator widget (animated loading GIF by default)
-  Widget _progressWidget = Image.asset(
-    assetPath,
-    package: 'progress_dialog_null_safe',
+  /// Progress indicator widget. Defaults to a spinner in the app's
+  /// primary colour, inset so it sits at about 40px in the 64px slot.
+  Widget _progressWidget = const Padding(
+    padding: EdgeInsets.all(12.0),
+    child: CircularProgressIndicator(),
   );
 
   // ===== Dialog state =====

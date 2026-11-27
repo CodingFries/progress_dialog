@@ -82,6 +82,66 @@ ProgressDialog dialog(
 }
 
 void main() {
+  group('default progress widget', () {
+    // A spinning indicator never settles, so these pump a fixed time
+    // instead of pumpAndSettle.
+    testWidgets('is a CircularProgressIndicator', (tester) async {
+      final pr = ProgressDialog(await pumpHost(tester));
+      await pr.show();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(Image), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a custom progressWidget still replaces it', (tester) async {
+      final pr = ProgressDialog(await pumpHost(tester))
+        ..style(progressWidget: const Icon(Icons.downloading));
+      await pr.show();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.byIcon(Icons.downloading), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
+    testWidgets('follows the app theme colour', (tester) async {
+      late BuildContext context;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
+          ),
+          home: Builder(
+            builder: (ctx) {
+              context = ctx;
+              return const Scaffold();
+            },
+          ),
+        ),
+      );
+      final primary = Theme.of(context).colorScheme.primary;
+      await ProgressDialog(context).show();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final indicator = tester.widget<CircularProgressIndicator>(
+        find.byType(CircularProgressIndicator),
+      );
+      // No hard-coded colour, so it resolves to the theme's primary.
+      expect(indicator.color, isNull);
+      expect(indicator.valueColor, isNull);
+      expect(
+        Theme.of(
+          tester.element(find.byType(CircularProgressIndicator)),
+        ).colorScheme.primary,
+        primary,
+      );
+    });
+  });
+
   group('a single dialog', () {
     testWidgets('show displays the default message, hide removes it', (
       tester,
