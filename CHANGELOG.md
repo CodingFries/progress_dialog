@@ -4,6 +4,7 @@
 * Fixed "Multiple widgets used the same GlobalKey" when showing more than one dialog, or showing again while the last one is closing ([#7](https://github.com/CodingFries/progress_dialog/issues/7))
 * `isShowing()` is `true` as soon as `show()` is called, so guarding `show()` with it works from several async calls
 * Download progress shows whole numbers without ".0", e.g. "50/100" instead of "50.0/100.0". Values with decimals still show them, e.g. "50.5/100"
+* The default `maxProgress` is back to 100, as in the original package (it was 96 from 2.0.0). If you never set `maxProgress`, the dialog now shows "0/100" instead of "0/96"
 * `show()` now returns `true` on success, as documented
 * `hide()` closes only its own dialog, and calling it straight after `show()` no longer throws
 * Added widget tests

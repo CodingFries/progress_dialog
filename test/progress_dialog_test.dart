@@ -194,6 +194,16 @@ void main() {
       expect(find.text('55/100'), findsOneWidget);
     });
 
+    testWidgets('download type defaults to a maximum of 100', (tester) async {
+      final pr = dialog(
+        await pumpHost(tester),
+        type: ProgressDialogType.download,
+      );
+      await pr.show();
+      await tester.pumpAndSettle();
+      expect(find.text('0/100'), findsOneWidget);
+    });
+
     testWidgets('download type keeps decimals when there are some', (
       tester,
     ) async {

@@ -183,6 +183,7 @@ If you don't style the dialog, this is what you get:
 | ProgressWidget     | CircularProgressIndicator (app's primary colour)                 |
 | MessageTextStyle   | color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.w600 |
 | ProgressTextStyle  | color: Colors.black, fontSize: 12.0, fontWeight: FontWeight.w400 |
+| MaxProgress        | 100.0                                                            |
 | showLogs           | false                                                            |
 
 ### What can be changed, and when

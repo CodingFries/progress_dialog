@@ -102,7 +102,7 @@ class ProgressDialog {
   String _dialogMessage = "Loading...";
 
   /// Current progress value and maximum progress value for download type dialogs
-  double _progress = 0.0, _maxProgress = 96.0;
+  double _progress = 0.0, _maxProgress = 100.0;
 
   /// Optional widget to display above the main dialog content
   Widget? _widgetAboveTheDialog;
@@ -175,7 +175,7 @@ class ProgressDialog {
   /// - [child]: Alternative progress widget (same as progressWidget)
   /// - [widgetAboveTheDialog]: Widget to display above the main dialog content
   /// - [progress]: Current progress value (only used for download type dialogs)
-  /// - [maxProgress]: Maximum progress value (only used for download type dialogs)
+  /// - [maxProgress]: Maximum progress value, 100 by default (only used for download type dialogs)
   /// - [message]: Text message to display in the dialog
   /// - [progressWidget]: Custom widget to use as the progress indicator
   /// - [backgroundColor]: Background color of the dialog
