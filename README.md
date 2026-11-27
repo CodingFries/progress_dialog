@@ -91,6 +91,8 @@ pr.style(
 
 > All parameters are optional. `style()` has no effect while the dialog is showing; use `update()` for that.
 
+Colours you don't set come from your app's theme, so the dialog matches light and dark mode on its own. Colours you pass to `style()` are used as they are, in both modes.
+
 ### 3. Show it
 
 ```dart
@@ -176,13 +178,13 @@ If you don't style the dialog, this is what you get:
 | ------------------ | :--------------------------------------------------------------: |
 | Dismissible        | true                                                             |
 | ProgressDialogType | ProgressDialogType.normal                                        |
-| BackgroundColor    | Colors.white                                                     |
+| BackgroundColor    | Your app's dialog colour (from the theme)                        |
 | BorderRadius       | RoundedRectangleBorder(radius: 8.0)                              |
 | AnimationCurve     | Curves.easeInOut                                                 |
 | Elevation          | 8.0                                                              |
 | ProgressWidget     | CircularProgressIndicator (app's primary colour)                 |
-| MessageTextStyle   | color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.w600 |
-| ProgressTextStyle  | color: Colors.black, fontSize: 12.0, fontWeight: FontWeight.w400 |
+| MessageTextStyle   | fontSize: 18.0, fontWeight: FontWeight.w600, theme text colour   |
+| ProgressTextStyle  | fontSize: 12.0, fontWeight: FontWeight.w400, theme text colour   |
 | MaxProgress        | 100.0                                                            |
 | showLogs           | false                                                            |
 

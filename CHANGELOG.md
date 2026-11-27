@@ -1,5 +1,6 @@
 ## 3.2.0
 * The default progress widget is now a `CircularProgressIndicator` in your app's primary colour, instead of an 88 KB GIF. To keep the old look, pass `progressWidget: Image.asset('assets/double_ring_loading_io.gif', package: 'progress_dialog_null_safe')` to `style()`. The GIF and `assetPath` are deprecated and will be removed in 4.0.0
+* The dialog follows your app's theme: unless you set them with `style()`, the background uses your dialog theme colour and the text uses your theme's text colour, so it looks right in dark mode. Previously it was always white with black text. To keep that look, pass `backgroundColor: Colors.white` and text styles with `color: Colors.black` to `style()`
 * Each `ProgressDialog` now keeps its own message, progress and styling. Dialogs no longer leak messages into each other ([#2](https://github.com/CodingFries/progress_dialog/issues/2))
 * Fixed "Multiple widgets used the same GlobalKey" when showing more than one dialog, or showing again while the last one is closing ([#7](https://github.com/CodingFries/progress_dialog/issues/7))
 * `isShowing()` is `true` as soon as `show()` is called, so guarding `show()` with it works from several async calls

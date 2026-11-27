@@ -113,16 +113,16 @@ class ProgressDialog {
   /// Alignment for the progress indicator widget
   Alignment _progressWidgetAlignment = Alignment.centerLeft;
 
-  /// Text style for progress percentage text (used in download type)
+  /// Text style for progress percentage text (used in download type).
+  /// No colour by default, so the text follows the app theme.
   TextStyle _progressTextStyle = const TextStyle(
-    color: Colors.black,
     fontSize: 12.0,
     fontWeight: FontWeight.w400,
   );
 
-  /// Text style for the main message text
+  /// Text style for the main message text.
+  /// No colour by default, so the text follows the app theme.
   TextStyle _messageStyle = const TextStyle(
-    color: Colors.black,
     fontSize: 18.0,
     fontWeight: FontWeight.w600,
   );
@@ -130,8 +130,8 @@ class ProgressDialog {
   /// Dialog elevation and border radius values
   double _dialogElevation = 8.0, _borderRadius = 8.0;
 
-  /// Background color of the dialog
-  Color _backgroundColor = Colors.white;
+  /// Background color of the dialog. Null uses the app's dialog theme.
+  Color? _backgroundColor;
 
   /// Animation curve for dialog appearance
   Curve _insetAnimCurve = Curves.easeInOut;
@@ -178,7 +178,7 @@ class ProgressDialog {
   /// - [maxProgress]: Maximum progress value, 100 by default (only used for download type dialogs)
   /// - [message]: Text message to display in the dialog
   /// - [progressWidget]: Custom widget to use as the progress indicator
-  /// - [backgroundColor]: Background color of the dialog
+  /// - [backgroundColor]: Background color of the dialog (defaults to the app's dialog theme)
   /// - [progressTextStyle]: Text style for progress percentage text
   /// - [messageTextStyle]: Text style for the main message
   /// - [elevation]: Dialog elevation (shadow depth)

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:progress_dialog_null_safe/progress_dialog_null_safe.dart';
 
@@ -46,6 +47,37 @@ Future<(BuildContext, BuildContext)> pumpTwoHosts(WidgetTester tester) async {
   );
   return (first, second);
 }
+
+/// Pumps an app with the given theme and returns a context that can show
+/// dialogs.
+Future<BuildContext> pumpThemed(WidgetTester tester, ThemeData theme) async {
+  late BuildContext context;
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: theme,
+      home: Builder(
+        builder: (ctx) {
+          context = ctx;
+          return const Scaffold();
+        },
+      ),
+    ),
+  );
+  return context;
+}
+
+/// The colour the dialog's surface is actually painted in.
+Color? dialogColour(WidgetTester tester) => tester
+    .widget<Material>(
+      find
+          .descendant(of: find.byType(Dialog), matching: find.byType(Material))
+          .first,
+    )
+    .color;
+
+/// The colour a piece of text is actually painted in.
+Color? textColour(WidgetTester tester, String text) =>
+    tester.renderObject<RenderParagraph>(find.text(text)).text.style?.color;
 
 /// The README pattern: a screen that creates its ProgressDialog in build().
 class RebuildingScreen extends StatefulWidget {
@@ -139,6 +171,60 @@ void main() {
         ).colorScheme.primary,
         primary,
       );
+    });
+  });
+
+  group('colours', () {
+    for (final brightness in Brightness.values) {
+      testWidgets('follow a ${brightness.name} theme by default', (
+        tester,
+      ) async {
+        final theme = ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: Colors.teal,
+            brightness: brightness,
+          ),
+        );
+        final pr = dialog(
+          await pumpThemed(tester, theme),
+          type: ProgressDialogType.download,
+        );
+        await pr.show();
+        await tester.pumpAndSettle();
+
+        // Material 3 dialogs use surfaceContainerHigh, with onSurface text.
+        expect(dialogColour(tester), theme.colorScheme.surfaceContainerHigh);
+        expect(textColour(tester, 'Loading...'), theme.colorScheme.onSurface);
+        expect(textColour(tester, '0/100'), theme.colorScheme.onSurface);
+      });
+    }
+
+    testWidgets('follow the app dialog theme', (tester) async {
+      final theme = ThemeData(
+        dialogTheme: const DialogThemeData(backgroundColor: Colors.amber),
+      );
+      final pr = dialog(await pumpThemed(tester, theme));
+      await pr.show();
+      await tester.pumpAndSettle();
+      expect(dialogColour(tester), Colors.amber);
+    });
+
+    testWidgets('set with style() win over the theme', (tester) async {
+      final theme = ThemeData(brightness: Brightness.dark);
+      final pr = dialog(
+        await pumpThemed(tester, theme),
+        type: ProgressDialogType.download,
+      );
+      pr.style(
+        backgroundColor: Colors.white,
+        messageTextStyle: const TextStyle(color: Colors.black),
+        progressTextStyle: const TextStyle(color: Colors.red),
+      );
+      await pr.show();
+      await tester.pumpAndSettle();
+      expect(dialogColour(tester), Colors.white);
+      expect(textColour(tester, 'Loading...'), Colors.black);
+      expect(textColour(tester, '0/100'), Colors.red);
     });
   });
 
