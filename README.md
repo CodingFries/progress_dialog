@@ -1,181 +1,207 @@
-# progress_dialog
+# progress_dialog_null_safe
 
-A light weight package to show progress dialog. As it is a stateful widget, you can change the text shown on the dialog dynamically.
+A lightweight package to show a progress dialog. You can change the message and progress shown on the dialog while it is open.
 
-This is the original package and it's owner
-https://github.com/fayaz07/progress_dialog
-
-It was discontinued by him, but i really liked the package so I am trynna revive it :D
-I added null safety and updated most of the stuff making it null safe and useable again :)
+This is a revived version of the original package by [fayaz07](https://github.com/fayaz07/progress_dialog).
+It was discontinued, but I really liked the package so I am trynna revive it :D
+I added null safety and updated most of the stuff, making it null safe and usable again :)
 
 ## Demo
 
-<img src="https://raw.githubusercontent.com/fayaz07/progress_dialog/master/progress_dialog_1.png" height="35%" width="35%"  alt="Normal dialog Demo"/> <img src="https://raw.githubusercontent.com/fayaz07/progress_dialog/master/progress_dialog_2.png"   height="35%" width="35%" alt="Download dialog Demo" />
+<img src="https://raw.githubusercontent.com/CodingFries/progress_dialog/master/screenshots/progress_dialog_1.png" height="35%" width="35%" alt="Normal dialog demo"/> <img src="https://raw.githubusercontent.com/CodingFries/progress_dialog/master/screenshots/progress_dialog_2.png" height="35%" width="35%" alt="Download dialog demo"/>
 
 ## How to use
 
+Add the package:
 
+```sh
+flutter pub add progress_dialog_null_safe
+```
 
-Import the package in your dart file
+Import it in your Dart file:
 
 ```dart
-import 'package:progress_dialog/progress_dialog_null_safe.dart';
+import 'package:progress_dialog_null_safe/progress_dialog_null_safe.dart';
 ```
-Create and initialise a **ProgressDialog** object inside the **build()** method passing context to it
 
-<ol>
-<li> Initialize the ProgressDialog object <br>  
+### 1. Create the dialog
+
+Create the `ProgressDialog` once per screen, for example in `initState`, and keep it in a field:
 
 ```dart
-final ProgressDialog pr = ProgressDialog(context);
+class _MyScreenState extends State<MyScreen> {
+  late final ProgressDialog pr;
+
+  @override
+  void initState() {
+    super.initState();
+    pr = ProgressDialog(context);
+  }
+
+  // ...
+}
 ```
-</li>
 
+Creating it inside `build()` also works: a `ProgressDialog` re-created on rebuild can still update and hide the dialog the previous one opened.
 
-<li> By default it is a normal dialog to show some message, if you would like to use it to show percentage of progress done, specify the optional <b>type</b> parameter and specify if you want your dialog to dismiss when back button is pressed <b>isDismissible</b> parameter (Optional) <br/>
+By default it is a normal dialog that shows a message. To show the progress of a download or upload, pass `type: ProgressDialogType.download`. All other parameters are optional:
 
 ```dart
-//For normal dialog
-pr = ProgressDialog(context,type: ProgressDialogType.Normal, isDismissible: true/false, showLogs: true/false);
-    
-//For showing progress percentage
-pr =  ProgressDialog(context,type: ProgressDialogType.Download, isDismissible: true/false, showLogs: true/false);
-```
-</li>
-> Note: Please initialize the ```ProgressDialog```, where you have availability of the context
+// Normal dialog
+pr = ProgressDialog(
+  context,
+  type: ProgressDialogType.normal,
+  isDismissible: true, // can the back button or a tap outside close it
+  showLogs: false,
+);
 
-<li>Style the progress dialog (Optional)<br/>
+// Shows progress, e.g. "50.0/100.0"
+pr = ProgressDialog(
+  context,
+  type: ProgressDialogType.download,
+  isDismissible: false,
+  textDirection: TextDirection.rtl, // for right-to-left languages
+);
+```
+
+### 2. Style it (optional)
 
 ```dart
 pr.style(
   message: 'Downloading file...',
   borderRadius: 10.0,
   backgroundColor: Colors.white,
-  progressWidget: CircularProgressIndicator(),
+  progressWidget: const CircularProgressIndicator(),
   elevation: 10.0,
   insetAnimCurve: Curves.easeInOut,
   progress: 0.0,
-  textDirection: TextDirection.rtl,
   maxProgress: 100.0,
-  progressTextStyle: TextStyle(
-     color: Colors.black, fontSize: 13.0, fontWeight: FontWeight.w400),
-  messageTextStyle: TextStyle(
-     color: Colors.black, fontSize: 19.0, fontWeight: FontWeight.w600)
-  );
-```
-```note
-Note: You don't need to use all parameters, all of them are optional
+  progressTextStyle: const TextStyle(
+    color: Colors.black,
+    fontSize: 13.0,
+    fontWeight: FontWeight.w400,
+  ),
+  messageTextStyle: const TextStyle(
+    color: Colors.black,
+    fontSize: 19.0,
+    fontWeight: FontWeight.w600,
+  ),
+);
 ```
 
-</li>
+> All parameters are optional. `style()` has no effect while the dialog is showing; use `update()` for that.
 
-<li>Showing the progress dialog<br>
+### 3. Show it
 
 ```dart
 await pr.show();
 ```
-</li>
 
-<li>
-Dynamically update the content shown out there <br/>
+### 4. Update it while it is showing
 
 ```dart
 pr.update(
   progress: 50.0,
-  message: "Please wait...",
+  message: 'Please wait...',
   progressWidget: Container(
-    padding: EdgeInsets.all(8.0), child: CircularProgressIndicator()),
+    padding: const EdgeInsets.all(8.0),
+    child: const CircularProgressIndicator(),
+  ),
   maxProgress: 100.0,
-  progressTextStyle: TextStyle(
-    color: Colors.black, fontSize: 13.0, fontWeight: FontWeight.w400),
-  messageTextStyle: TextStyle(
-    color: Colors.black, fontSize: 19.0, fontWeight: FontWeight.w600),
-  );
+  progressTextStyle: const TextStyle(
+    color: Colors.black,
+    fontSize: 13.0,
+    fontWeight: FontWeight.w400,
+  ),
+  messageTextStyle: const TextStyle(
+    color: Colors.black,
+    fontSize: 19.0,
+    fontWeight: FontWeight.w600,
+  ),
+);
 ```
-```note
-Note: You don't need to use all parameters, all of them are optional
-```
-</li>
 
+> All parameters are optional.
 
-<li>
-Dismissing the progress dialog<br/>
+### 5. Hide it
 
 ```dart
-pr.hide().then((isHidden) {
-  print(isHidden);
-});
-
-// or
 await pr.hide();
 ```
 
-</li>
+> If you navigate to another screen after hiding the dialog, wait for `hide()` to complete first.
 
-</ol>
-
-> Navigating to next screens must be done after the completion of Future - hide(). [See here for example](https://gist.github.com/fayaz07/52dfe04d9f8594501465f169aa6ef6b6)
-
-### Check if progress dialog is showing
+### Check if the dialog is showing
 
 ```dart
-bool isProgressDialogShowing = pr.isShowing();
-print(isProgressDialogShowing);
+final bool isShowing = pr.isShowing();
 ```
 
-### Use custom body
+`isShowing()` is `true` from the moment `show()` is called, so it is safe to guard `show()` with it:
+
 ```dart
-    pr = ProgressDialog(
-      context,
-      type: ProgressDialogType.Normal,
-      isDismissible: true,
-      /// your body here
-      customBody: LinearProgressIndicator(
-        valueColor: AlwaysStoppedAnimation<Color>(Colors.blueAccent),
-        backgroundColor: Colors.white,
-      ),
-    );
+if (!pr.isShowing()) pr.show();
 ```
 
+### Use a custom body
+
+```dart
+pr = ProgressDialog(
+  context,
+  type: ProgressDialogType.normal,
+  isDismissible: true,
+  // your body here
+  customBody: const LinearProgressIndicator(
+    valueColor: AlwaysStoppedAnimation<Color>(Colors.blueAccent),
+    backgroundColor: Colors.white,
+  ),
+);
+```
+
+### Several dialogs
+
+Each `ProgressDialog` keeps its own message, progress and style, so dialogs on different screens never affect each other. One screen shows one dialog at a time.
 
 ---
 
-
 ## Demo
 
-<img src="https://raw.githubusercontent.com/fayaz07/progress_dialog/master/pd_demo_nd.gif" alt="Normal dialog Demo"/> <img src="https://raw.githubusercontent.com/fayaz07/progress_dialog/master/pd_demo_dd.gif" alt="Download dialog Demo" />
+<img src="https://raw.githubusercontent.com/CodingFries/progress_dialog/master/screenshots/pd_demo_nd.gif" alt="Normal dialog demo"/> <img src="https://raw.githubusercontent.com/CodingFries/progress_dialog/master/screenshots/pd_demo_dd.gif" alt="Download dialog demo"/>
 
+### Default configuration
 
-### Default configuration/styles
+If you don't style the dialog, this is what you get:
 
-If you don't like to configure/style the dialog and continue with the default style, it's okay but just have a look at our default configuration.
+| Attribute          | Value                                                            |
+| ------------------ | :--------------------------------------------------------------: |
+| Dismissible        | true                                                             |
+| ProgressDialogType | ProgressDialogType.normal                                        |
+| BackgroundColor    | Colors.white                                                     |
+| BorderRadius       | RoundedRectangleBorder(radius: 8.0)                              |
+| AnimationCurve     | Curves.easeInOut                                                 |
+| Elevation          | 8.0                                                              |
+| ProgressWidget     | Double ring loading indicator (GIF)                              |
+| MessageTextStyle   | color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.w600 |
+| ProgressTextStyle  | color: Colors.black, fontSize: 12.0, fontWeight: FontWeight.w400 |
+| showLogs           | false                                                            |
 
-| Attribute           | Value   |
-| -------------       | :-----:|
-| Dismissible         |    true |
-| ProgressDialogType  |    ProgressDialogType.Normal |
-| BackgroundColor     | Colors.white |
-| BorderRadius        |   RoundedRectangularBorder(radius: 8.0) |
-| AnimationCurve      |    Curves.easeInOut |
-| Elevation           |    8.0 |
-| ProgressWidget      |    Double_rings_loding_indicator |
-| MessageTextStyle    |    color: Colors.black, fontSize: 19.0, fontWeight: FontWeight.w600 |
-| ProgressTextStyle   |    color: Colors.black, fontSize: 13.0, fontWeight: FontWeight.w400 |
-| showLogs            |    false |
+### What can be changed, and when
 
-#### Well let's discuss limits for configuring it
+| Attribute          | When creating | With `style()` | With `update()` while showing |
+| ------------------ | :-----------: | :------------: | :---------------------------: |
+| Dismissible        | Yes           | No             | No                            |
+| ProgressDialogType | Yes           | No             | No                            |
+| TextDirection      | Yes           | No             | No                            |
+| CustomBody         | Yes           | No             | No                            |
+| BackgroundColor    | No            | Yes            | No                            |
+| BorderRadius       | No            | Yes            | No                            |
+| AnimationCurve     | No            | Yes            | No                            |
+| Elevation          | No            | Yes            | No                            |
+| Message            | No            | Yes            | Yes                           |
+| Progress           | No            | Yes            | Yes                           |
+| ProgressWidget     | No            | Yes            | Yes                           |
+| MessageTextStyle   | No            | Yes            | Yes                           |
+| ProgressTextStyle  | No            | Yes            | Yes                           |
+| ShowLogs           | Yes           | No             | No                            |
 
-| Attribute           | Can be updated during instantiating   | Can be updated during styling   |Can be updated during dialog is shown |
-| -------------       | :-------------------------------:     |:------------------------------: |:-------------------------------:     |
-| Dismissible         | Yes                                   |No                               |No                                    |
-| ProgressDialogType  | Yes                                   |No                               |No                                    |
-| BackgroundColor     | No                                    |Yes                              |No                                    |
-| BorderRadius        | No                                    |Yes                              |No                                    |
-| AnimationCurve      | No                                    |Yes                              |No                                    |
-| Elevation           | No                                    |Yes                              |No                                    |
-| ProgressWidget      | No                                    |Yes                              |Yes                                   |
-| MessageTextStyle    | No                                    |Yes                              |Yes                                   |
-| ProgressTextStyle   | No                                    |Yes                              |Yes                                   |
-| ShowLogs            | Yes                                   |No                               |No                                    |
-
-Loading indicator -> https://loading.io/
+Loading indicator: https://loading.io/

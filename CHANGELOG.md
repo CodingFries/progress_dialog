@@ -7,6 +7,8 @@
 * Added widget tests
 * Example app builds on Flutter 3.50 (Android project regenerated for Gradle 9)
 * Bumped `flutter_lints` to 6
+* README: fixed the import path, enum names and other snippets that did not compile; demo images now live in this repo
+* pubspec: correct minimum Flutter version (3.32), added repository, issue tracker, topics and screenshots
 
 ## 3.1.0
 * Updated Dependencies and SDK Constraints

@@ -2,10 +2,23 @@ name: progress_dialog_null_safe
 description: A lightweight, null-safe Flutter package for showing customizable progress dialogs with support for dynamic content updates and various styling options.
 version: 3.1.1
 homepage: https://github.com/CodingFries/progress_dialog
+repository: https://github.com/CodingFries/progress_dialog
+issue_tracker: https://github.com/CodingFries/progress_dialog/issues
+topics:
+  - dialog
+  - progress
+  - loading
+  - widget
+  - ui
+screenshots:
+  - description: A normal progress dialog showing a message.
+    path: screenshots/progress_dialog_1.png
+  - description: A download progress dialog showing progress out of a maximum.
+    path: screenshots/progress_dialog_2.png
 
 environment:
   sdk: ^3.8.1
-  flutter: ">=1.17.0"
+  flutter: ">=3.32.0"
 
 dependencies:
   flutter:
