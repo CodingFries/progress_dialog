@@ -456,6 +456,13 @@ class _Showing {
 }
 
 /// Lets [ProgressDialog.update] rebuild the dialog body.
+/// Formats a progress value for display: whole numbers drop the ".0"
+/// ("50" instead of "50.0"), other values keep their decimals ("50.5").
+String _formatProgress(double value) =>
+    value.isFinite && value == value.truncateToDouble()
+    ? value.toInt().toString()
+    : value.toString();
+
 class _Refresh extends ChangeNotifier {
   void ping() => notifyListeners();
 }
@@ -517,7 +524,7 @@ class _DialogBody extends StatelessWidget {
             Align(
               alignment: Alignment.bottomRight,
               child: Text(
-                "${d._progress}/${d._maxProgress}",
+                "${_formatProgress(d._progress)}/${_formatProgress(d._maxProgress)}",
                 style: d._progressTextStyle,
                 textDirection: d._direction,
               ),

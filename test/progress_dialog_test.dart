@@ -187,11 +187,24 @@ void main() {
       pr.style(progress: 10, maxProgress: 100);
       await pr.show();
       await tester.pumpAndSettle();
-      expect(find.text('10.0/100.0'), findsOneWidget);
+      expect(find.text('10/100'), findsOneWidget);
 
       pr.update(progress: 55);
       await tester.pump();
-      expect(find.text('55.0/100.0'), findsOneWidget);
+      expect(find.text('55/100'), findsOneWidget);
+    });
+
+    testWidgets('download type keeps decimals when there are some', (
+      tester,
+    ) async {
+      final pr = dialog(
+        await pumpHost(tester),
+        type: ProgressDialogType.download,
+      );
+      pr.style(progress: 12.5, maxProgress: 100);
+      await pr.show();
+      await tester.pumpAndSettle();
+      expect(find.text('12.5/100'), findsOneWidget);
     });
 
     testWidgets('showing twice keeps a single dialog', (tester) async {

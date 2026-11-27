@@ -3,6 +3,7 @@
 * Each `ProgressDialog` now keeps its own message, progress and styling. Dialogs no longer leak messages into each other ([#2](https://github.com/CodingFries/progress_dialog/issues/2))
 * Fixed "Multiple widgets used the same GlobalKey" when showing more than one dialog, or showing again while the last one is closing ([#7](https://github.com/CodingFries/progress_dialog/issues/7))
 * `isShowing()` is `true` as soon as `show()` is called, so guarding `show()` with it works from several async calls
+* Download progress shows whole numbers without ".0", e.g. "50/100" instead of "50.0/100.0". Values with decimals still show them, e.g. "50.5/100"
 * `show()` now returns `true` on success, as documented
 * `hide()` closes only its own dialog, and calling it straight after `show()` no longer throws
 * Added widget tests

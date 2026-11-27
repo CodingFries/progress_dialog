@@ -55,7 +55,7 @@ pr = ProgressDialog(
   showLogs: false,
 );
 
-// Shows progress, e.g. "50.0/100.0"
+// Shows progress, e.g. "50/100" (or "50.5/100")
 pr = ProgressDialog(
   context,
   type: ProgressDialogType.download,
