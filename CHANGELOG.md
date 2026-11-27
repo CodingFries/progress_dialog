@@ -1,3 +1,11 @@
+## 3.1.1
+* Each `ProgressDialog` now keeps its own message, progress and styling. Dialogs no longer leak messages into each other ([#2](https://github.com/CodingFries/progress_dialog/issues/2))
+* Fixed "Multiple widgets used the same GlobalKey" when showing more than one dialog, or showing again while the last one is closing ([#7](https://github.com/CodingFries/progress_dialog/issues/7))
+* `isShowing()` is `true` as soon as `show()` is called, so guarding `show()` with it works from several async calls
+* `show()` now returns `true` on success, as documented
+* `hide()` closes only its own dialog, and calling it straight after `show()` no longer throws
+* Added widget tests
+
 ## 3.1.0
 * Updated Dependencies and SDK Constraints
 * Merge [PR#6](https://github.com/CodingFries/progress_dialog/pull/6) by [Tiwari Ramakant](https://github.com/tech-ramakant)

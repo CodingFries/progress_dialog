@@ -17,93 +17,16 @@ import 'package:flutter/material.dart';
 /// - [download]: A dialog that displays progress percentage (e.g., "50/100")
 enum ProgressDialogType { normal, download }
 
-// ===== Global Configuration Variables =====
-// These variables store the current state and styling configuration
-// for the progress dialog. They are shared across all instances.
-
-/// The message text displayed in the dialog
-String _dialogMessage = "Loading...";
-
-/// Current progress value and maximum progress value for download type dialogs
-double _progress = 0.0, _maxProgress = 96.0;
-
-/// Custom widget to replace the entire dialog body
-Widget? _customBody;
-
-/// Optional widget to display above the main dialog content
-Widget? _widgetAboveTheDialog;
-
-/// Text alignment for the message text
-TextAlign _textAlign = TextAlign.start;
-
-/// Alignment for the progress indicator widget
-Alignment _progressWidgetAlignment = Alignment.centerLeft;
-
-/// Text direction for RTL/LTR language support
-TextDirection _direction = TextDirection.ltr;
-
-// ===== Dialog State Variables =====
-
-/// Whether the dialog is currently being shown
-bool _isShowing = false;
-
-/// Build contexts for showing and dismissing the dialog
-late BuildContext _context, _dismissingContext;
-
-/// The type of progress dialog (normal or download)
-ProgressDialogType? _progressDialogType;
-
-/// Whether the dialog can be dismissed by tapping outside or pressing back button
-bool _barrierDismissible = true;
-
-/// Whether to show debug logs
-bool _showLogs = false;
-
-// ===== Styling Configuration =====
-
-/// Text style for progress percentage text (used in download type)
-TextStyle _progressTextStyle = const TextStyle(
-  color: Colors.black,
-  fontSize: 12.0,
-  fontWeight: FontWeight.w400,
-);
-
-/// Text style for the main message text
-TextStyle _messageStyle = const TextStyle(
-  color: Colors.black,
-  fontSize: 18.0,
-  fontWeight: FontWeight.w600,
-);
-
-/// Dialog elevation and border radius values
-double _dialogElevation = 8.0, _borderRadius = 8.0;
-
-/// Background color of the dialog
-Color _backgroundColor = Colors.white;
-
-/// Animation curve for dialog appearance
-Curve _insetAnimCurve = Curves.easeInOut;
-
-/// Internal padding of the dialog content
-EdgeInsets _dialogPadding = const EdgeInsets.all(8.0);
-
 /// Path to the default loading animation asset
 String assetPath = 'assets/double_ring_loading_io.gif';
-
-/// Default progress indicator widget (animated loading GIF)
-Widget _progressWidget = Image.asset(
-  assetPath,
-  package: 'progress_dialog_null_safe',
-);
-
-/// Global key for accessing the dialog body state
-final GlobalKey<_DialogBodyState> _dialogBodyKey =
-    GlobalKey<_DialogBodyState>();
 
 /// The main class for creating and managing progress dialogs.
 ///
 /// This class provides a simple interface to show customizable progress dialogs
 /// with support for two types: normal loading dialogs and download progress dialogs.
+///
+/// Each instance keeps its own message, progress and styling, so several
+/// dialogs (for example one per screen) never affect each other.
 ///
 /// Example usage:
 /// ```dart
@@ -115,9 +38,6 @@ final GlobalKey<_DialogBodyState> _dialogBodyKey =
 /// await pr.hide();
 /// ```
 class ProgressDialog {
-  // Internal reference to the dialog body widget
-  _DialogBody? _dialog;
-
   /// Creates a new ProgressDialog instance.
   ///
   /// [context] is required and should be the build context where the dialog will be shown.
@@ -135,14 +55,99 @@ class ProgressDialog {
     bool? showLogs,
     TextDirection? textDirection,
     Widget? customBody,
-  }) {
-    _context = context;
-    _progressDialogType = type ?? ProgressDialogType.normal;
-    _barrierDismissible = isDismissible ?? true;
-    _showLogs = showLogs ?? false;
-    _direction = textDirection ?? TextDirection.ltr;
-    _customBody = customBody;
-  }
+  }) : _context = context,
+       _progressDialogType = type ?? ProgressDialogType.normal,
+       _barrierDismissible = isDismissible ?? true,
+       _showLogs = showLogs ?? false,
+       _direction = textDirection ?? TextDirection.ltr,
+       _customBody = customBody;
+
+  // ===== Configuration =====
+
+  /// The context the dialog is shown from
+  final BuildContext _context;
+
+  /// The type of progress dialog (normal or download)
+  final ProgressDialogType _progressDialogType;
+
+  /// Whether the dialog can be dismissed by tapping outside or pressing back button
+  final bool _barrierDismissible;
+
+  /// Whether to show debug logs
+  final bool _showLogs;
+
+  /// Text direction for RTL/LTR language support
+  final TextDirection _direction;
+
+  /// Custom widget to replace the entire dialog body
+  final Widget? _customBody;
+
+  // ===== Content and styling =====
+
+  /// The message text displayed in the dialog
+  String _dialogMessage = "Loading...";
+
+  /// Current progress value and maximum progress value for download type dialogs
+  double _progress = 0.0, _maxProgress = 96.0;
+
+  /// Optional widget to display above the main dialog content
+  Widget? _widgetAboveTheDialog;
+
+  /// Text alignment for the message text
+  TextAlign _textAlign = TextAlign.start;
+
+  /// Alignment for the progress indicator widget
+  Alignment _progressWidgetAlignment = Alignment.centerLeft;
+
+  /// Text style for progress percentage text (used in download type)
+  TextStyle _progressTextStyle = const TextStyle(
+    color: Colors.black,
+    fontSize: 12.0,
+    fontWeight: FontWeight.w400,
+  );
+
+  /// Text style for the main message text
+  TextStyle _messageStyle = const TextStyle(
+    color: Colors.black,
+    fontSize: 18.0,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// Dialog elevation and border radius values
+  double _dialogElevation = 8.0, _borderRadius = 8.0;
+
+  /// Background color of the dialog
+  Color _backgroundColor = Colors.white;
+
+  /// Animation curve for dialog appearance
+  Curve _insetAnimCurve = Curves.easeInOut;
+
+  /// Internal padding of the dialog content
+  EdgeInsets _dialogPadding = const EdgeInsets.all(8.0);
+
+  /// Progress indicator widget (animated loading GIF by default)
+  Widget _progressWidget = Image.asset(
+    assetPath,
+    package: 'progress_dialog_null_safe',
+  );
+
+  // ===== Dialog state =====
+
+  /// The dialog currently open (or about to open) from each BuildContext.
+  ///
+  /// It is tracked per context, not per instance, so a ProgressDialog that is
+  /// re-created in `build()` can still update and hide the dialog an earlier
+  /// instance opened. Dialogs shown from different contexts are independent.
+  static final Expando<_Showing> _openDialogs = Expando<_Showing>(
+    'ProgressDialog',
+  );
+
+  /// The dialog open from this instance's context, or null.
+  _Showing? get _showing => _openDialogs[_context];
+  set _showing(_Showing? showing) => _openDialogs[_context] = showing;
+
+  /// Tells the open dialog body to rebuild after [update].
+  final _Refresh _refresh = _Refresh();
 
   /// Configures the styling and appearance of the progress dialog.
   ///
@@ -185,7 +190,7 @@ class ProgressDialog {
     Alignment? progressWidgetAlignment,
   }) {
     // Don't allow styling changes while dialog is visible
-    if (_isShowing) return;
+    if (isShowing()) return;
 
     // Update progress only for download type dialogs
     if (_progressDialogType == ProgressDialogType.download) {
@@ -246,25 +251,37 @@ class ProgressDialog {
     _messageStyle = messageTextStyle ?? _messageStyle;
     _progressTextStyle = progressTextStyle ?? _progressTextStyle;
 
-    // Trigger UI update only if dialog is currently visible
-    if (!_isShowing) {
-      return;
-    } else {
-      _dialog?.update();
+    // Rebuild the dialog body if it is on screen
+    _refresh.ping();
+
+    // The open dialog may belong to an earlier instance from the same
+    // context (re-created in build()); pass the update on to it.
+    final owner = _showing?.owner;
+    if (owner != null && !identical(owner, this)) {
+      owner.update(
+        progress: progress,
+        maxProgress: maxProgress,
+        message: message,
+        progressWidget: progressWidget,
+        progressTextStyle: progressTextStyle,
+        messageTextStyle: messageTextStyle,
+      );
     }
   }
 
   /// Checks whether the progress dialog is currently visible.
   ///
-  /// Returns `true` if the dialog is currently being shown, `false` otherwise.
+  /// Returns `true` from the moment [show] is called until the dialog is
+  /// hidden or dismissed, even before the dialog has finished appearing.
   /// This can be useful for preventing multiple dialogs from being shown
   /// simultaneously or for conditional logic based on dialog state.
-  bool isShowing() => _isShowing;
+  bool isShowing() => _showing != null;
 
   /// Hides the progress dialog if it's currently visible.
   ///
   /// This method dismisses the dialog and updates the internal state.
-  /// It uses [Navigator.pop] to remove the dialog from the widget tree.
+  /// Only this instance's dialog is removed, even if other routes or dialogs
+  /// have been pushed on top of it.
   ///
   /// Returns a [Future<bool>] that completes with:
   /// - `false` if the dialog was successfully hidden
@@ -277,35 +294,36 @@ class ProgressDialog {
   /// to ensure proper cleanup.
   Future<bool> hide() async {
     try {
+      final showing = _showing;
+
       // Check if dialog is already dismissed
-      if (!_isShowing) {
+      if (showing == null) {
         throw ProgressDialogException(
           ProgressDialogExceptionType.alreadyDismissed,
         );
       }
+      _showing = null;
 
       // Schedule dialog dismissal on the next microtask to avoid
-      // potential issues with the current build cycle
-      scheduleMicrotask(() {
-        Navigator.of(_dismissingContext, rootNavigator: true).pop();
-        _isShowing = false;
-      });
+      // potential issues with the current build cycle. If show()'s own
+      // microtask has not run yet, it sees the dialog was hidden and skips.
+      scheduleMicrotask(showing.close);
 
       // Log dismissal if logging is enabled
       if (_showLogs) debugPrint('ProgressDialog dismissed');
 
-      return Future.value(_isShowing);
+      return false;
     } on ProgressDialogException catch (err) {
       // Handle known dialog exceptions
       debugPrint(err.type.message);
       debugPrint(err.toString());
-      return Future.value(false);
+      return false;
     } catch (err) {
       // Handle any other unexpected errors
-      _isShowing = false;
+      _showing = null;
       debugPrint('Seems there is an issue hiding dialog');
       debugPrint(err.toString());
-      return Future.value(false);
+      return false;
     }
   }
 
@@ -322,188 +340,210 @@ class ProgressDialog {
   /// Throws [ProgressDialogException] if the dialog is already shown,
   /// but catches it internally and returns `false`.
   ///
-  /// The dialog creation process:
-  /// 1. Checks if dialog is already visible
-  /// 2. Creates a new [_DialogBody] instance
-  /// 3. Uses [scheduleMicrotask] to show dialog on next event loop iteration
-  /// 4. Configures dialog properties (dismissible behavior, styling, etc.)
-  /// 5. Updates internal state to track dialog visibility
+  /// The dialog is pushed on the next microtask, so [show] can be called
+  /// from `initState`. [isShowing] is `true` straight away.
   Future<bool> show() async {
     try {
       // Prevent showing multiple dialogs simultaneously
-      if (_isShowing) {
+      if (isShowing()) {
         throw ProgressDialogException(ProgressDialogExceptionType.alreadyShown);
       }
 
-      // Create the dialog body widget
-      _dialog = _DialogBody(key: _dialogBodyKey);
+      final showing = _Showing(this);
+      _showing = showing;
 
       // Schedule dialog display on the next microtask to avoid
       // potential issues with the current build cycle
       scheduleMicrotask(() {
-        showDialog<dynamic>(
-          context: _context,
-          barrierDismissible: _barrierDismissible,
-          builder: (BuildContext buildContext) {
-            // Store context for dismissing the dialog later
-            _dismissingContext = buildContext;
-            return PopScope(
-              canPop: _barrierDismissible,
-              child: Dialog(
-                backgroundColor: _backgroundColor,
-                insetAnimationCurve: _insetAnimCurve,
-                insetAnimationDuration: const Duration(milliseconds: 100),
-                elevation: _dialogElevation,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.all(
-                    Radius.circular(_borderRadius),
+        // hide() was called before the dialog got a chance to appear
+        if (!identical(_showing, showing)) return;
+
+        try {
+          showing.navigator = Navigator.of(_context, rootNavigator: true);
+          showDialog<dynamic>(
+            context: _context,
+            barrierDismissible: _barrierDismissible,
+            builder: (BuildContext buildContext) {
+              // Remember this dialog's own route so hide() closes exactly it
+              showing.route ??= ModalRoute.of(buildContext);
+              return PopScope(
+                canPop: _barrierDismissible,
+                child: Dialog(
+                  backgroundColor: _backgroundColor,
+                  insetAnimationCurve: _insetAnimCurve,
+                  insetAnimationDuration: const Duration(milliseconds: 100),
+                  elevation: _dialogElevation,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(
+                      Radius.circular(_borderRadius),
+                    ),
                   ),
+                  child: _DialogBody(dialog: this),
                 ),
-                child: Builder(builder: (_) => _dialog!),
-              ),
-            );
-          },
-        );
-        _isShowing = true;
+              );
+            },
+          ).whenComplete(() {
+            // Dismissed by barrier tap or back button
+            if (identical(_showing, showing)) {
+              _showing = null;
+              if (_showLogs) {
+                debugPrint('ProgressDialog dismissed by back button');
+              }
+            }
+          });
+        } catch (err) {
+          if (identical(_showing, showing)) _showing = null;
+          debugPrint('Exception while showing the dialog');
+          debugPrint(err.toString());
+        }
       });
 
       // Log dialog display if logging is enabled
       if (_showLogs) debugPrint('ProgressDialog shown');
 
-      return Future.value(_isShowing);
+      return true;
     } on ProgressDialogException catch (err) {
       // Handle known dialog exceptions
       debugPrint(err.type.message);
       debugPrint(err.toString());
-      return Future.value(false);
+      return false;
     } catch (err) {
       // Handle any other unexpected errors
-      _isShowing = false;
+      _showing = null;
       debugPrint('Exception while showing the dialog');
       debugPrint(err.toString());
-      return Future.value(false);
+      return false;
     }
   }
 }
 
-// Internal StatefulWidget that renders the actual dialog content.
-// This class handles the UI construction and state management for the dialog.
-class _DialogBody extends StatefulWidget {
-  const _DialogBody({super.key});
+/// One open dialog: who opened it, the navigator it was pushed on and, once
+/// built, its route.
+class _Showing {
+  _Showing(this.owner);
 
-  /// Triggers a UI update by calling setState on the current state instance.
-  /// This method is called when dialog content needs to be refreshed.
-  void update() => _dialogBodyKey.currentState?.update();
+  final ProgressDialog owner;
+  NavigatorState? navigator;
+  Route<dynamic>? route;
 
-  @override
-  State<StatefulWidget> createState() => _DialogBodyState();
+  /// Removes this dialog, and only this dialog, from the navigator.
+  void close() {
+    final route = this.route;
+    if (route == null) {
+      // Pushed but not built yet: it is still the top route.
+      navigator?.pop();
+    } else if (route.isCurrent) {
+      route.navigator?.pop();
+    } else if (route.isActive) {
+      route.navigator?.removeRoute(route);
+    }
+  }
 }
 
-// State class for _DialogBody that manages the dialog's UI and lifecycle.
-class _DialogBodyState extends State<_DialogBody> {
-  /// Triggers a rebuild of the dialog UI.
-  /// This method is called internally to refresh the dialog appearance
-  /// when content is updated via the update() method.
-  update() {
-    setState(() {});
-  }
+/// Lets [ProgressDialog.update] rebuild the dialog body.
+class _Refresh extends ChangeNotifier {
+  void ping() => notifyListeners();
+}
 
-  @override
-  void dispose() {
-    // Reset the showing state when dialog is disposed
-    _isShowing = false;
-    if (_showLogs) debugPrint('ProgressDialog dismissed by back button');
-    super.dispose();
-  }
+// Internal widget that renders the dialog content of one ProgressDialog.
+// It rebuilds whenever that dialog's update() is called.
+class _DialogBody extends StatelessWidget {
+  const _DialogBody({required this.dialog});
+
+  final ProgressDialog dialog;
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: dialog._refresh,
+      builder: (BuildContext context, _) => _buildContent(dialog),
+    );
+  }
+
+  Widget _buildContent(ProgressDialog d) {
     // Create the progress indicator widget with fixed size and alignment
     final loader = Align(
-      alignment: _progressWidgetAlignment,
-      child: SizedBox(width: 64.0, height: 64.0, child: _progressWidget),
+      alignment: d._progressWidgetAlignment,
+      child: SizedBox(width: 64.0, height: 64.0, child: d._progressWidget),
     );
 
     // Create the text content widget based on dialog type
-    final text = Builder(
-      builder: (BuildContext buildContext) {
-        if (_progressDialogType == ProgressDialogType.normal) {
-          // Normal dialog: just display the message text
-          return Text(
-            _dialogMessage,
-            textAlign: _textAlign,
-            style: _messageStyle,
-            textDirection: _direction,
-          );
-        } else {
-          // Download dialog: display message with progress percentage
-          return Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+    final Widget text;
+    if (d._progressDialogType == ProgressDialogType.normal) {
+      // Normal dialog: just display the message text
+      text = Text(
+        d._dialogMessage,
+        textAlign: d._textAlign,
+        style: d._messageStyle,
+        textDirection: d._direction,
+      );
+    } else {
+      // Download dialog: display message with progress percentage
+      text = Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            const SizedBox(height: 8.0),
+            // Message text row
+            Row(
               children: <Widget>[
-                const SizedBox(height: 8.0),
-                // Message text row
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        _dialogMessage,
-                        style: _messageStyle,
-                        textDirection: _direction,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4.0),
-                // Progress percentage display (e.g., "50/100")
-                Align(
-                  alignment: Alignment.bottomRight,
+                Expanded(
                   child: Text(
-                    "$_progress/$_maxProgress",
-                    style: _progressTextStyle,
-                    textDirection: _direction,
+                    d._dialogMessage,
+                    style: d._messageStyle,
+                    textDirection: d._direction,
                   ),
                 ),
               ],
             ),
-          );
-        }
-      },
-    );
-
-    // Return custom body if provided, otherwise use default layout
-    if (_customBody != null) {
-      return Directionality(textDirection: _direction, child: _customBody!);
-    } else {
-      // Default dialog layout with progress indicator and text
-      return Directionality(
-        textDirection: _direction,
-        child: Container(
-          padding: _dialogPadding,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              // Optional widget above the main content
-              if (_widgetAboveTheDialog != null) _widgetAboveTheDialog!,
-              // Main content row with loader and text
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  const SizedBox(width: 8.0),
-                  loader,
-                  const SizedBox(width: 8.0),
-                  Expanded(child: text),
-                  const SizedBox(width: 8.0),
-                ],
+            const SizedBox(height: 4.0),
+            // Progress percentage display (e.g., "50/100")
+            Align(
+              alignment: Alignment.bottomRight,
+              child: Text(
+                "${d._progress}/${d._maxProgress}",
+                style: d._progressTextStyle,
+                textDirection: d._direction,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       );
     }
+
+    // Return custom body if provided, otherwise use default layout
+    if (d._customBody != null) {
+      return Directionality(textDirection: d._direction, child: d._customBody);
+    }
+
+    // Default dialog layout with progress indicator and text
+    return Directionality(
+      textDirection: d._direction,
+      child: Container(
+        padding: d._dialogPadding,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: <Widget>[
+            // Optional widget above the main content
+            if (d._widgetAboveTheDialog != null) d._widgetAboveTheDialog!,
+            // Main content row with loader and text
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                const SizedBox(width: 8.0),
+                loader,
+                const SizedBox(width: 8.0),
+                Expanded(child: text),
+                const SizedBox(width: 8.0),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
