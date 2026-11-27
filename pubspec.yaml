@@ -11,10 +11,10 @@ topics:
   - widget
   - ui
 screenshots:
-  - description: A normal progress dialog showing a message.
-    path: screenshots/progress_dialog_1.png
-  - description: A download progress dialog showing progress out of a maximum.
-    path: screenshots/progress_dialog_2.png
+  - description: A download progress dialog in light mode.
+    path: screenshots/download_light.png
+  - description: The same dialog in dark mode, following the app theme.
+    path: screenshots/download_dark.png
 
 environment:
   sdk: ^3.8.1
